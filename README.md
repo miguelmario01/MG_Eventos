@@ -1,116 +1,82 @@
 # EVENTOS STUDIO MÁRIO
 
-Plataforma independente para criação e gestão de convites digitais e eventos.
-Mercado inicial: Angola. Idioma: português. Moeda inicial: AOA/Kz.
+Plataforma web mobile-first para apresentação de serviços, convites digitais e operação de eventos. Mercado inicial: Angola; idioma: português; moeda de referência: AOA/Kz.
 
-## Estado desta entrega
+## Infraestrutura configurada
 
-Esta é a **fundação técnica da Fase 2**, não a plataforma comercial concluída.
-Inclui:
-- aplicação React + TypeScript + Vite;
-- Worker Cloudflare com API inicial de saúde;
-- configuração Wrangler com associações D1 e R2 em espaços reservados;
-- primeira migração SQL;
-- identidade visual Luxury Premium inicial;
-- demonstração interactiva mobile-first de convite de casamento: abertura por selo, contagem decrescente, programa, localização, dress code e formulário RSVP demonstrativo;
-- testes unitários da contagem decrescente;
-- documentação e testes básicos.
+- Cloudflare Worker: `eventos-studio-mario`
+- D1: `eventos-mario` — ID `68db8a98-20a2-4acc-9b28-e429f4a87879` — binding `DB`
+- R2: `eventomg` — binding `MEDIA`
+- Assets: `./apps/web/dist`
+- Cron Trigger: a cada 5 minutos, para lembretes internos.
 
-Ainda não inclui autenticação de produção, editor visual completo, gestão de clientes,
-RSVP persistente na base de dados, pagamentos, QR/check-in nem publicação de convites.
-O formulário RSVP actualmente serve apenas para demonstrar a interface e não transmite
-nem guarda respostas. Essas funcionalidades
-serão implementadas nas fases seguintes e só serão consideradas concluídas
-depois de testes reais.
+## Website público
 
-## Requisitos
+- Página inicial, apresentação, serviços, categorias, demonstração de convite, FAQ e contactos.
+- Formulário para solicitar convite/serviço, com gravação do pedido e do cliente na D1.
+- Páginas `/politica-de-privacidade` e `/termos`.
+- Contactos rápidos por WhatsApp e SMS para `+244 955 610 518`.
 
-- Node.js 20.19+ ou 22.12+
-- npm 10+
-- Conta Cloudflare apenas quando chegar a fase de criação dos recursos remotos.
+## Painel administrativo
 
-## Executar localmente
+- `/admin`: configuração inicial da conta de administrador, autenticação e gestão de eventos.
+- `/admin/operacoes`: clientes e pedidos de serviço, com actualização de estado e histórico.
+- Editor por evento: modelos, tipografia, cores, capa, envelope opcional, anfitriões, história, dress code, padrinhos, FAQ, agradecimento, música, programação e secções activáveis/reordenáveis.
+- Convidados: grupos, acompanhantes, convites individuais, RSVP, edição, remoção e exportação CSV.
+- QR Code individual, leitura pela câmara em browsers compatíveis e check-in manual, com bloqueio de reutilização.
+- Mesas e lugares: capacidade e atribuição de convidados.
+- Bilhetes: catálogo/tipos e quantidades.
+- Presentes e registos financeiros manuais.
+- Comunicação: registo de mensagens e links directos para WhatsApp.
+- Ficheiros privados por evento no R2, com transferência protegida por sessão administrativa.
+- Relatórios e exportação CSV.
+- Lembretes internos, notificações, registo de actividade e alteração de palavra-passe.
+- Conferências: sessões, inscrições, presença e emissão de certificados verificáveis. `/certificado/CODIGO` abre a versão pronta para imprimir/guardar em PDF.
+- Pós-evento: tarefas, avaliações e livro de mensagens moderado antes de aparecer no convite.
 
-1. Descompacte o ZIP.
-2. Abra a pasta `eventos-studio-mario` num terminal.
-3. Execute:
+## Convite público
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+- Rota `/evento/:slug`, apenas para eventos publicados.
+- Envelope opcional, anfitriões, história, contagem decrescente, data/local, Maps, calendário `.ics`, programa, dress code, padrinhos, FAQ, RSVP individual, livro de mensagens, presentes, agradecimento e música opcional.
+- A página `/rsvp/:token` regista a resposta individual e o número de acompanhantes.
 
-4. Abra o endereço indicado pelo Vite (normalmente http://localhost:5173).
+## Exclusões deliberadas
 
-O website inicial funciona sem D1, R2 ou tokens Cloudflare.
+- **Não há pagamentos automáticos** nem processamento de cartões/cobranças. O registo financeiro disponível é manual.
+- **Não há galerias públicas de fotografias ou vídeos.** Os ficheiros carregados são mantidos no arquivo privado R2 e só podem ser transferidos por um administrador autenticado.
 
-## Verificações
+## Instalação e validação
+
+Na raiz do repositório, num terminal com Node.js e Wrangler autenticado:
 
 ```bash
+npm install
 npm run typecheck
+npm run test
 npm run build
-npm test
 ```
 
-## Worker local
+A instalação npm não terminou no ambiente de preparação por timeout/indisponibilidade do registo npm. Por isso, a sintaxe TypeScript/TSX e as migrações SQL foram verificadas, mas o typecheck, os testes Vitest e o build Vite completos continuam por executar num ambiente com dependências instaladas.
 
-A API está preparada em `apps/worker/src/index.ts`. Para executar o Worker
-isoladamente, depois de configurar os bindings locais:
+## Migrações D1
+
+Verifique o estado antes de aplicar:
 
 ```bash
-npm run dev:worker
+npx wrangler d1 migrations list eventos-mario --remote
+npx wrangler d1 migrations apply eventos-mario --remote
 ```
 
-A configuração de produção requer IDs reais de D1 e o nome real do bucket R2.
-Não substitua os espaços reservados por IDs de projectos antigos.
+Execute estes comandos no terminal do repositório (por exemplo, GitHub Codespaces), **nunca** no campo SQL/Console do D1. O projecto contém as migrações `0001` a `0005`; a `0005_clients_conferences_post_event.sql` acrescenta grupos de convidados, livro de mensagens, conferências, certificados e tarefas pós-evento. Não apague nem recrie a D1 existente.
 
-## Cloudflare — configuração actual
-
-A base D1 indicada pelo utilizador está registada em `wrangler.jsonc`:
-- nome: `eventos-mario`;
-- ID: `68db8a98-20a2-4acc-9b28-e429f4a87879`;
-- binding do Worker: `DB`.
-
-O utilizador confirmou que o nome e o ID correspondem ao mesmo recurso. Esta
-confirmação não equivale a uma ligação técnica: ainda não foi executado qualquer
-comando remoto nem aplicada uma migração. O bucket R2 continua por configurar
-(`CONFIGURAR_NOVO_BUCKET`).
-
-Para rever as migrações antes de as aplicar:
+Depois do build e das migrações:
 
 ```bash
-npm run db:local
+npx wrangler deploy
 ```
 
-Para aplicar a migração na D1 remota, depois de autenticar o Wrangler na conta
-Cloudflare correcta e confirmar que pretende alterar a base remota:
+Valide `/api/health`, abra `/admin`, crie a primeira conta e faça um evento de teste. O deploy real, a aplicação das migrações na D1 remota e a leitura/escrita R2 ainda precisam de confirmação na conta Cloudflare do proprietário.
 
-```bash
-npm run db:remote
-```
+## Configuração
 
-O comando remoto aplica as migrações pendentes à base `eventos-mario`. Não o
-execute em ambiente de produção sem rever primeiro `migrations/`. A publicação
-do Worker permanece bloqueada até configurar também o bucket R2 e validar os
-bindings necessários.
-
-## Segurança
-
-- Não guardar passwords, tokens ou chaves no frontend.
-- Não colocar `.dev.vars` ou `.env` com segredos no Git.
-- Configurar segredos com `wrangler secret put NOME_DO_SEGREDO`.
-- O endpoint inicial de saúde não expõe dados de clientes.
-- O esquema SQL é uma base inicial; as políticas de acesso serão implementadas
-  nas fases de autenticação e funcionalidades.
-
-## Estrutura
-
-- `apps/web`: interface React.
-- `apps/worker`: API Cloudflare Worker.
-- `migrations`: migrações SQL versionadas.
-- `docs`: arquitectura, dados, segurança e publicação.
-
-## Independência
-
-Este repositório não contém IDs, tokens, nomes de buckets ou referências a
-infraestrutura anterior. Criar recursos novos antes de qualquer deploy.
+O contacto está configurado em `VITE_CONTACT_PHONE` no `.env.example`. Ajuste-o apenas se o número oficial mudar. Não coloque palavras-passe ou tokens em `vars`, no código ou no GitHub. A primeira conta administrativa é criada no ecrã inicial de `/admin` e exige palavra-passe com pelo menos 12 caracteres.

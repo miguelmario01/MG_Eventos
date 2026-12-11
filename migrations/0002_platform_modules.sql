@@ -1,0 +1,17 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS admin_users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL, password_hash TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS admin_sessions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE, token_hash TEXT NOT NULL UNIQUE, expires_at TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_admin_sessions_expiry ON admin_sessions(expires_at);
+CREATE TABLE IF NOT EXISTS event_guests (id TEXT PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE, name TEXT NOT NULL, phone TEXT, email TEXT, max_companions INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS event_rsvps (id TEXT PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE, guest_id TEXT NOT NULL REFERENCES event_guests(id) ON DELETE CASCADE, response TEXT NOT NULL CHECK(response IN ('accepted','declined','pending')), companions INTEGER NOT NULL DEFAULT 0, note TEXT, updated_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT '', UNIQUE(guest_id));
+CREATE TABLE IF NOT EXISTS esm_event_tables (id TEXT PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE, name TEXT NOT NULL, capacity INTEGER NOT NULL DEFAULT 10, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS esm_event_seats (id TEXT PRIMARY KEY, table_id TEXT NOT NULL REFERENCES esm_event_tables(id) ON DELETE CASCADE, guest_id TEXT NOT NULL REFERENCES event_guests(id) ON DELETE CASCADE, seat_label TEXT, UNIQUE(guest_id));
+CREATE TABLE IF NOT EXISTS event_tickets (id TEXT PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE, name TEXT NOT NULL, price INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'AOA', quantity INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS event_payments (id TEXT PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE, guest_name TEXT NOT NULL, amount INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'AOA', method TEXT, status TEXT NOT NULL DEFAULT 'pending', reference TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS event_media (id TEXT PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE, object_key TEXT NOT NULL, filename TEXT NOT NULL, content_type TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS event_gifts (id TEXT PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE, title TEXT NOT NULL, description TEXT, url TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS event_messages (id TEXT PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE, channel TEXT NOT NULL, subject TEXT, body TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS event_reports (id TEXT PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE, report_json TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS event_checkins (id TEXT PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE, guest_id TEXT NOT NULL REFERENCES event_guests(id) ON DELETE CASCADE, method TEXT NOT NULL DEFAULT 'manual', checked_at TEXT NOT NULL, UNIQUE(event_id,guest_id));
+ALTER TABLE event_guests ADD COLUMN invite_token TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_event_guests_token ON event_guests(invite_token);

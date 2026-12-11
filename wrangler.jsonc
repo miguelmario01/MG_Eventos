@@ -1,4 +1,3 @@
-
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "eventos-studio-mario",
@@ -24,7 +23,11 @@
       "bucket_name": "eventomg"
     }
   ],
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
   "vars": {
-    "APP_ENV": "production"
+    "APP_ENV": "production",
+    "PUBLIC_BASE_URL": "https://mg-eventos.miguelmaio132.workers.dev"
   }
 }

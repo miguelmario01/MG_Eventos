@@ -1,25 +1,43 @@
-# Publicação e recursos Cloudflare
+# Publicação Cloudflare
 
-## Estado actual
+1. Confirme `wrangler.jsonc`: Worker `eventos-studio-mario`, D1 `eventos-mario`, R2 `eventomg`.
+2. Na raiz do repositório, num terminal com Wrangler autenticado, consulte as migrações pendentes:
 
-- D1: nome `eventos-mario`, ID `68db8a98-20a2-4acc-9b28-e429f4a87879`, binding `DB`. O utilizador confirmou que nome e ID correspondem.
-- R2: ainda por criar/configurar; o nome permanece como placeholder em `wrangler.jsonc`.
-- Worker: ainda não publicado.
-- Migrações remotas: ainda não aplicadas.
+```bash
+npx wrangler d1 migrations list eventos-mario --remote
+```
 
-## Preparação local
+3. Faça backup da D1 e aplique apenas as migrações pendentes:
 
-1. Instalar dependências com `npm install`.
-2. Rever `migrations/0001_initial_schema.sql`.
-3. Aplicar em D1 local com `npm run db:local`.
-4. Executar `npm run typecheck`, `npm test` e `npm run build`.
+```bash
+npx wrangler d1 migrations apply eventos-mario --remote
+```
 
-## Aplicação remota
+4. Instale dependências e valide:
 
-Depois de autenticar o Wrangler na conta Cloudflare correcta e obter autorização
-explícita para alterar a base remota, executar `npm run db:remote`. O script usa
-o nome `eventos-mario` definido no `wrangler.jsonc`.
+```bash
+npm install
+npm run typecheck
+npm run test
+npm run build
+```
 
-Não publicar o Worker enquanto o bucket R2 e todos os bindings de produção não
-estiverem configurados e verificados. Nunca colocar tokens ou credenciais no
-repositório ou nesta conversa.
+5. Publique:
+
+```bash
+npx wrangler deploy
+```
+
+6. Verifique `/api/health`, abra `/admin` e crie a primeira conta de administrador.
+
+**Importante:** os comandos `npx wrangler` são para o terminal do projecto (por exemplo, GitHub Codespaces), nunca para o campo SQL/Console do D1. Não apague nem recrie a D1 existente.
+
+## Migrações
+
+- `0001_initial_schema.sql`: esquema inicial e tabela de eventos (usa `CREATE TABLE IF NOT EXISTS` para preservar a tabela existente).
+- `0002_platform_modules.sql`: painel, convidados, RSVP, mesas, bilhetes, registos manuais, presentes, mensagens, media e check-ins.
+- `0003_event_designs.sql`: configuração visual por evento.
+- `0004_security_automation.sql`: auditoria, tentativas de login, lembretes e notificações.
+- `0005_clients_conferences_post_event.sql`: grupos, livro de mensagens, conferências, inscrições, certificados e tarefas pós-evento.
+
+O Cron Trigger `*/5 * * * *` cria notificações internas para lembretes vencidos; não envia WhatsApp, SMS ou email.

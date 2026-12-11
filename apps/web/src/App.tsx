@@ -1,6 +1,13 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import Admin from "./Admin";
+import RSVP from "./RSVP";
+import { Phone } from "lucide-react";
 import InvitationExperience from "./InvitationExperience";
-import { ArrowRight, Check, ChevronDown, Gem, Mail, Menu, MessageCircle, Sparkles } from "lucide-react";
+import EventPublic from "./EventPublic";
+import Operations from "./Operations";
+import Legal from "./Legal";
+import Certificate from "./Certificate";
+import { ArrowRight, Check, ChevronDown, Gem, Menu, MessageCircle, Sparkles } from "lucide-react";
 
 const categories = [
   { title: "Casamentos", detail: "Histórias de amor com uma apresentação inesquecível.", tag: "Elegância" },
@@ -9,16 +16,32 @@ const categories = [
   { title: "Eventos empresariais", detail: "Experiências profissionais com identidade própria.", tag: "Prestígio" }
 ];
 
+const contactPhone = ((import.meta.env.VITE_CONTACT_PHONE as string | undefined) || "+244955610518").replace(/[^0-9+]/g, "");
+const contactMessage = encodeURIComponent("Olá! Gostaria de informações sobre os serviços da EVENTOS STUDIO MÁRIO.");
+const whatsappHref = contactPhone ? `https://wa.me/${contactPhone.replace(/^\+/, "")}?text=${contactMessage}` : "#contactos";
+const smsHref = contactPhone ? `sms:${contactPhone}?body=${contactMessage}` : "#contactos";
+
 const services = [
   "Convites digitais personalizados",
   "Gestão de convidados e confirmações",
   "QR Code e controlo de entradas",
-  "Galerias e recordações digitais"
+  "Arquivo privado de fotografias e vídeos"
 ];
 
 export default function App() {
+  if (window.location.pathname === "/admin/operacoes") return <Operations />;
+  if (window.location.pathname.startsWith("/certificado/")) return <Certificate code={decodeURIComponent(window.location.pathname.split("/").pop() || "")} />;
+  if (window.location.pathname === "/politica-de-privacidade") return <Legal type="privacy" />;
+  if (window.location.pathname === "/termos") return <Legal type="terms" />;
+  if (window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/")) return <Admin />;
+  if (window.location.pathname.startsWith("/rsvp/")) return <RSVP token={window.location.pathname.split("/").pop() || ""} />;
+  if (window.location.pathname.startsWith("/evento/")) return <EventPublic slug={decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop() || "")} />;
   const [menuOpen, setMenuOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
+  const [requestForm,setRequestForm]=useState({full_name:"",email:"",phone_e164:"",category_code:"Casamento",event_title:"",requested_date:"",description:""});
+  const [requestStatus,setRequestStatus]=useState("");
+  const [requestBusy,setRequestBusy]=useState(false);
+  const submitRequest=async(e:FormEvent)=>{e.preventDefault();setRequestBusy(true);setRequestStatus("");try{const r=await fetch("/api/public/requests",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(requestForm)});const d=await r.json();if(!r.ok)throw new Error(d.error||"Não foi possível enviar o pedido.");setRequestStatus("Pedido recebido com sucesso. A nossa equipa entrará em contacto.");setRequestForm({full_name:"",email:"",phone_e164:"",category_code:"Casamento",event_title:"",requested_date:"",description:""});}catch(err:any){setRequestStatus(err.message||"Erro ao enviar pedido.")}finally{setRequestBusy(false)}};
 
   return (
     <main>
@@ -135,16 +158,22 @@ export default function App() {
         <div className="contact-wrap">
           <div><div className="section-kicker">VAMOS CRIAR ALGO ESPECIAL</div><h2>O seu próximo<br /><em>momento começa aqui.</em></h2><p>Fale connosco e conte-nos o que está a preparar.</p></div>
           <div className="contact-actions">
-            <a className="button button-gold" href="https://wa.me/244000000000" target="_blank" rel="noreferrer"><MessageCircle size={17} /> Contactar pelo WhatsApp</a>
-            <p className="contact-note">O número oficial de atendimento será configurado antes da publicação.</p>
-            <a className="text-link" href="mailto:contacto@eventosstudiomario.example"><Mail size={16} /> Email de contacto provisório</a>
+            <form className="admin-create" onSubmit={submitRequest}><h3>Solicitar um convite ou serviço</h3><div className="admin-fields"><input required placeholder="Nome completo" value={requestForm.full_name} onChange={e=>setRequestForm({...requestForm,full_name:e.target.value})}/><input type="email" placeholder="Email" value={requestForm.email} onChange={e=>setRequestForm({...requestForm,email:e.target.value})}/><input required placeholder="Telefone / WhatsApp" value={requestForm.phone_e164} onChange={e=>setRequestForm({...requestForm,phone_e164:e.target.value})}/><select value={requestForm.category_code} onChange={e=>setRequestForm({...requestForm,category_code:e.target.value})}><option>Casamento</option><option>Aniversário</option><option>Formatura</option><option>Baptizado</option><option>Conferência</option><option>Empresarial</option><option>Outro</option></select><input placeholder="Nome do evento" value={requestForm.event_title} onChange={e=>setRequestForm({...requestForm,event_title:e.target.value})}/><input type="date" value={requestForm.requested_date} onChange={e=>setRequestForm({...requestForm,requested_date:e.target.value})}/><textarea placeholder="Conte-nos o que pretende" value={requestForm.description} onChange={e=>setRequestForm({...requestForm,description:e.target.value})}/></div><button className="button button-gold" disabled={requestBusy}>{requestBusy?"A enviar…":"Enviar pedido"}</button>{requestStatus&&<p role="status">{requestStatus}</p>}</form>
+            <a className="button button-quiet" href={whatsappHref} target={contactPhone ? "_blank" : undefined} rel={contactPhone ? "noreferrer" : undefined}><MessageCircle size={17} /> Contactar pelo WhatsApp</a><a className="button button-quiet" href={smsHref}><Phone size={17} /> Enviar mensagem SMS</a><p className="contact-note">Atendimento WhatsApp e SMS: +244 955 610 518.</p>
           </div>
         </div>
       </section>
 
+      {contactPhone && <div className="floating-contact" aria-label="Contactos rápidos">
+        <a href={whatsappHref} target="_blank" rel="noreferrer" aria-label="Abrir WhatsApp"><MessageCircle size={21} /></a>
+        <a href={smsHref} aria-label="Enviar SMS"><Phone size={20} /></a>
+      </div>}
+
       <footer className="footer">
         <a className="brand" href="#inicio"><span className="brand-mark"><Gem size={18} /></span><span>EVENTOS <b>STUDIO MÁRIO</b></span></a>
         <span>© 2026 EVENTOS STUDIO MÁRIO · ANGOLA</span>
+        <a href="/politica-de-privacidade">Privacidade</a>
+        <a href="/termos">Termos</a>
         <a href="#inicio">Voltar ao topo ↑</a>
       </footer>
     </main>

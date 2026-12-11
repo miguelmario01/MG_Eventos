@@ -1,39 +1,44 @@
-# Fase 2 — implementação incremental
+# Auditoria consolidada de funcionalidades
 
-## Entregue nesta revisão
-- [x] Demonstração de convite digital Luxury com experiência mobile-first.
-- [x] Abertura e fecho interactivos do convite através de selo.
-- [x] Contagem decrescente actualizada a cada segundo.
-- [x] Secções de apresentação, data, local, cronograma, dress code e presentes.
-- [x] Formulário de RSVP demonstrativo com escolha de presença e acompanhantes.
-- [x] Aviso explícito de que os dados são fictícios e o RSVP ainda não é persistente.
-- [x] Testes unitários da função de contagem decrescente.
+## Website público
+- [x] Página inicial, apresentação, serviços, categorias e demonstração.
+- [x] Formulário público de pedido integrado com D1.
+- [x] FAQ, contactos WhatsApp/SMS, privacidade e termos.
 
-## Por implementar
-- [ ] Persistência do RSVP através da API Worker e D1.
-- [ ] Editor visual com configuração dos blocos, cores, fontes, imagens e animações.
-- [ ] Convites e eventos geridos pelo painel administrativo.
-- [ ] Galeria de fotografias e vídeo com armazenamento R2.
-- [ ] Integração de mapa e adição ao calendário.
-- [ ] Música opcional com controlos acessíveis.
-- [ ] Testes de interface, acessibilidade e responsividade em browsers reais.
-- [ ] Autenticação, autorização e publicação segura.
+## Convites digitais
+- [x] Convite por slug, publicação e editor por evento.
+- [x] Envelope opcional, anfitriões, história, data e contagem decrescente.
+- [x] Localização/Maps, programa, dress code, padrinhos, FAQ e agradecimento.
+- [x] RSVP individual, livro de mensagens moderado, presentes, música opcional e calendário ICS.
+- [x] Sem galeria pública de fotografias/vídeos.
 
-## Verificação
-Os testes e o build devem ser executados num ambiente com as dependências npm instaladas.
-Não considerar uma funcionalidade concluída apenas por existir visualmente.
+## Operação administrativa
+- [x] Conta inicial, login/logout, sessão HttpOnly, limitação de tentativas, auditoria e alteração de palavra-passe.
+- [x] Eventos: criar, editar, publicar, duplicar e eliminar.
+- [x] Clientes e pedidos: registo, estados e histórico.
+- [x] Convidados: grupos, acompanhantes, edição/remoção e CSV.
+- [x] RSVP, QR Code, check-in por câmara compatível ou manual.
+- [x] Mesas, capacidade e atribuição de lugares.
+- [x] Tipos de bilhete, presentes e registos financeiros manuais.
+- [x] Comunicação preparada e links directos; não existe envio automático por fornecedor.
+- [x] Ficheiros privados R2 com download autenticado.
+- [x] Relatórios e exportação CSV.
+- [x] Conferências, sessões, inscrições, presença e certificados verificáveis/imprimíveis.
+- [x] Pós-evento: tarefas, avaliações e livro de mensagens.
+- [x] Lembretes internos via Cron e notificações administrativas.
 
-## Fundação e infraestrutura — estado separado
-- [x] Estrutura de monorepo.
-- [x] React + TypeScript + Vite.
-- [x] Worker inicial.
-- [x] Configuração D1 e R2 com placeholders.
-- [x] Migração SQL inicial.
-- [x] Documentação base.
-- [ ] Instalação de dependências e build verificados no ambiente de execução.
-- [ ] Recursos Cloudflare novos criados.
-- [ ] Migração aplicada numa D1 real.
-- [ ] Upload e leitura de objecto R2 testados.
-- [ ] Deploy Worker testado.
+## Exclusões confirmadas
+- [x] Sem pagamentos automáticos ou processamento de cobranças.
+- [x] Sem galerias públicas de fotografia ou vídeo.
 
-Os itens por validar não devem ser apresentados como concluídos.
+## Infraestrutura e validação
+- [x] Monorepo React/TypeScript + Worker.
+- [x] Configuração D1 `eventos-mario` e R2 `eventomg`.
+- [x] Migrações 0001 a 0005 executadas em SQLite temporário.
+- [x] Testes SQL de integração para os novos módulos.
+- [x] Transpilação sintáctica dos ficheiros TS/TSX.
+- [ ] `npm install`, typecheck, Vitest e build de produção: não executados porque a instalação npm excedeu o tempo limite neste ambiente.
+- [ ] Aplicação das migrações na D1 remota, teste de R2 e deploy Cloudflare: precisam ser confirmados na conta do proprietário.
+- [ ] Teste final em browsers reais, câmara QR e dispositivos móveis.
+
+**Nota:** uma funcionalidade marcada como implementada no código não significa que já esteja publicada ou testada na conta Cloudflare. As três validações finais acima continuam necessárias.

@@ -73,21 +73,29 @@ CREATE TABLE IF NOT EXISTS request_history (
 );
 
 CREATE TABLE IF NOT EXISTS events (
-  id TEXT PRIMARY KEY,
-  client_id TEXT REFERENCES clients(id) ON DELETE SET NULL,
-  request_id TEXT REFERENCES service_requests(id) ON DELETE SET NULL,
-  slug TEXT NOT NULL UNIQUE,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   title TEXT NOT NULL,
-  category_code TEXT NOT NULL,
-  subtitle TEXT,
-  description TEXT,
+  slug TEXT NOT NULL UNIQUE,
+  category TEXT NOT NULL DEFAULT 'Outro',
+  host_names TEXT,
   event_date TEXT,
-  start_time TEXT,
-  end_time TEXT,
-  timezone TEXT NOT NULL DEFAULT 'Africa/Luanda',
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','preview','published','unpublished','completed','cancelled')),
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
+  time TEXT,
+  venue_name TEXT,
+  venue_address TEXT,
+  venue_city TEXT,
+  venue_maps_url TEXT,
+  description TEXT,
+  subtitle TEXT,
+  status TEXT NOT NULL DEFAULT 'draft',
+  cover_image TEXT,
+  gallery TEXT NOT NULL DEFAULT '[]',
+  schedule TEXT NOT NULL DEFAULT '[]',
+  template_id TEXT,
+  rsvp_enabled INTEGER NOT NULL DEFAULT 1,
+  rsvp_note TEXT,
+  accent TEXT,
+  accent_soft TEXT,
+  date_created TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_events_status_date ON events(status, event_date);
 

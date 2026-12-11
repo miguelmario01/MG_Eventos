@@ -1,16 +1,23 @@
-# Segurança — requisitos de implementação
+# Segurança e limites conhecidos
 
-- Passwords: Argon2id ou alternativa auditada compatível com Workers.
-- Sessões: cookies Secure, HttpOnly, SameSite e rotação de sessão.
-- CSRF: protecção em operações autenticadas com cookies.
-- SQL: prepared statements; nunca interpolar entradas em SQL.
-- XSS: escapar conteúdo e sanitizar HTML permitido.
-- Rate limiting: login, RSVP, formulários públicos e endpoints sensíveis.
-- Uploads: validar MIME real, tamanho, extensão e autorização; nomes gerados.
-- R2: objectos privados por defeito; URLs temporárias quando necessário.
-- Convites: tokens de alta entropia, armazenar hash quando aplicável, revogar.
-- Auditoria: registar actor, acção, entidade, instante e resultado sem segredos.
-- Pagamentos: validar notificações assinadas no servidor; nunca confiar no browser.
+## Controlos implementados
+- Palavra-passe administrativa armazenada como hash PBKDF2-HMAC-SHA256 com salt individual e 210 000 iterações.
+- Sessões persistidas como hash de token e cookie `HttpOnly`, `Secure`, `SameSite=Strict`.
+- Login limitado a 8 tentativas falhadas por email/IP em 15 minutos.
+- Alteração de palavra-passe invalida as sessões existentes.
+- Rotas `/api/admin/*` exigem sessão válida.
+- Consultas D1 usam prepared statements.
+- Acções administrativas principais ficam registadas em `admin_audit_logs`.
+- Ficheiros R2 não têm rota pública; a transferência exige sessão administrativa.
+- Mensagens do livro de convidados só aparecem publicamente após aprovação.
 
-A fundação actual não deve ser publicada como painel administrativo de produção
-antes da implementação de autenticação e autorização.
+## Limites que exigem atenção antes de produção comercial
+- Não existe MFA nem recuperação de palavra-passe por email.
+- Formulários públicos e RSVP ainda precisam de rate limiting/anti-spam dedicado.
+- Upload valida tamanho e guarda objectos com chaves geradas; a validação de MIME real/antimalware deve ser reforçada.
+- O fluxo de primeira criação de administrador deve ser concluído antes de anunciar o domínio publicamente.
+- Deve configurar backups D1, monitorização e política de retenção.
+- O módulo financeiro é apenas registo manual; não existe processamento de pagamentos.
+
+## Auditoria
+A tabela `admin_audit_logs` regista eventos de segurança e acções operacionais seleccionadas. Não armazene palavras-passe, tokens de sessão ou dados secretos nos campos de auditoria.
