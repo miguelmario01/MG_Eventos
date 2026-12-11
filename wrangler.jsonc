@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eventos-studio-mario",
+  "main": "apps/worker/src/index.ts",
+  "compatibility_date": "2026-12-11",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./apps/web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "eventos-mario",
+      "database_id": "68db8a98-20a2-4acc-9b28-e429f4a87879",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "CONFIGURAR_NOVO_BUCKET"
+    }
+  ],
+  "vars": {
+    "APP_ENV": "development",
+    "PUBLIC_BASE_URL": "http://localhost:5173"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "eventos-studio-mario",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["apps/web", "apps/worker"],
+  "scripts": {
+    "dev": "npm run dev --workspace @esm/web",
+    "dev:worker": "npm run dev --workspace @esm/worker",
+    "build": "npm run build --workspace @esm/web && npm run typecheck --workspace @esm/worker",
+    "typecheck": "npm run typecheck --workspace @esm/web && npm run typecheck --workspace @esm/worker",
+    "test": "npm run test --workspace @esm/web && npm run test --workspace @esm/worker",
+    "db:local": "wrangler d1 migrations apply eventos-mario --local",
+    "db:remote": "wrangler d1 migrations apply eventos-mario --remote",
+    "deploy:worker": "wrangler deploy"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "wrangler": "^4.45.0"
+  }
+}

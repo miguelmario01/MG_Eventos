@@ -1,0 +1,15 @@
+{
+  "name": "@esm/worker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20261211.0",
+    "vitest": "^3.2.4"
+  }
+}
