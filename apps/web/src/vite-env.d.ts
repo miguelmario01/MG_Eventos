@@ -1,14 +1,17 @@
-
 /// <reference types="vite/client" />
 
-interface ImportMetaEnv {
-  readonly [key: string]: string | boolean | undefined;
-  readonly DEV: boolean;
-  readonly PROD: boolean;
-  readonly MODE: string;
-  readonly SSR: boolean;
-}
+export {};
 
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
+declare global {
+  interface ImportMetaEnv {
+    readonly [key: string]: string | boolean | undefined;
+    readonly DEV: boolean;
+    readonly PROD: boolean;
+    readonly MODE: string;
+    readonly SSR: boolean;
+  }
+
+  interface ImportMeta {
+    readonly env: ImportMetaEnv;
+  }
 }
