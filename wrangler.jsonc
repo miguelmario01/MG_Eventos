@@ -1,3 +1,4 @@
+
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "eventos-studio-mario",
@@ -20,11 +21,10 @@
   "r2_buckets": [
     {
       "binding": "MEDIA",
-      "bucket_name": "CONFIGURAR_NOVO_BUCKET"
+      "bucket_name": "eventomg"
     }
   ],
   "vars": {
-    "APP_ENV": "development",
-    "PUBLIC_BASE_URL": "http://localhost:5173"
+    "APP_ENV": "production"
   }
 }
