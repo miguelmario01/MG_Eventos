@@ -2,28 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import * as QRCode from 'qrcode';
 import {LogOut,Plus,CalendarDays,Users,Armchair,Ticket,Image,Gift,BarChart3,MessageCircle,RefreshCw,ClipboardList} from 'lucide-react';
 const api=async(path:string,opts:RequestInit={})=>{
-  const r=await fetch('/api'+path,{
-    ...opts,
-    headers:{
-      ...(opts.body instanceof FormData?{}:{'content-type':'application/json'}),
-      ...(opts.headers||{})
-    }
-  });
-
-  const contentType=r.headers.get('content-type')||'';
-
-  if(!contentType.includes('application/json')){
-    const response=await r.text();
-    throw new Error(
-      `Resposta inválida da API. URL: ${r.url} | Estado: ${r.status} | Resposta: ${response.slice(0,180)}`
-    );
-  }
-
-  const d=await r.json();
-
-  if(!r.ok) throw new Error(d.error||'Ocorreu um erro');
-
-  return d;
+   return d;
 };
 function CameraCheckin({onToken}:{onToken:(token:string)=>Promise<void>}){
  const video=useRef<HTMLVideoElement>(null);const [status,setStatus]=useState('A câmara ainda não foi iniciada.');const [active,setActive]=useState(false);
