@@ -1,7 +1,30 @@
 import {useEffect,useRef,useState} from 'react';
 import * as QRCode from 'qrcode';
 import {LogOut,Plus,CalendarDays,Users,Armchair,Ticket,Image,Gift,BarChart3,MessageCircle,RefreshCw,ClipboardList} from 'lucide-react';
-const api=async(path:string,opts:RequestInit={})=>{const r=await fetch('/api'+path,{...opts,headers:{...(opts.body instanceof FormData?{}:{'content-type':'application/json'}),...(opts.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Ocorreu um erro');return d};
+const api=async(path:string,opts:RequestInit={})=>{
+  const r=await fetch('/api'+path,{
+    ...opts,
+    headers:{
+      ...(opts.body instanceof FormData?{}:{'content-type':'application/json'}),
+      ...(opts.headers||{})
+    }
+  });
+
+  const contentType=r.headers.get('content-type')||'';
+
+  if(!contentType.includes('application/json')){
+    const response=await r.text();
+    throw new Error(
+      `Resposta inválida da API. URL: ${r.url} | Estado: ${r.status} | Resposta: ${response.slice(0,180)}`
+    );
+  }
+
+  const d=await r.json();
+
+  if(!r.ok) throw new Error(d.error||'Ocorreu um erro');
+
+  return d;
+};)=>{const r=await fetch('/api'+path,{...opts,headers:{...(opts.body instanceof FormData?{}:{'content-type':'application/json'}),...(opts.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Ocorreu um erro');return d};
 function CameraCheckin({onToken}:{onToken:(token:string)=>Promise<void>}){
  const video=useRef<HTMLVideoElement>(null);const [status,setStatus]=useState('A câmara ainda não foi iniciada.');const [active,setActive]=useState(false);
  useEffect(()=>{if(!active)return;let stream:MediaStream|undefined,frame=0,cancelled=false;const start=async()=>{try{if(!('BarcodeDetector' in window)){setStatus('Este navegador não suporta leitura QR directa. Usa Chrome actualizado ou introduz o token manualmente.');return;}stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(!video.current)return;video.current.srcObject=stream;await video.current.play();const Detector=(window as any).BarcodeDetector;const detector=new Detector({formats:['qr_code']});setStatus('A apontar a câmara para o QR Code…');const scan=async()=>{if(cancelled||!video.current)return;try{const codes=await detector.detect(video.current);if(codes.length){cancelled=true;const raw=String(codes[0].rawValue||'');let token=raw;try{const u=new URL(raw);token=u.pathname.split('/').filter(Boolean).pop()||raw;}catch{}setStatus('Código detectado. A validar…');try{await onToken(token);setStatus('Entrada confirmada com sucesso.');setActive(false);return;}catch(e:any){setStatus(e?.message||'Não foi possível validar este convite.');cancelled=true;setActive(false);return;}}}catch{}frame=requestAnimationFrame(scan);};frame=requestAnimationFrame(scan);}catch(e:any){setStatus(e?.message||'Não foi possível aceder à câmara.');setActive(false);}};void start();return()=>{cancelled=true;cancelAnimationFrame(frame);stream?.getTracks().forEach(t=>t.stop());};},[active,onToken]);
