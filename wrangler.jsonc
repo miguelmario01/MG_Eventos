@@ -1,6 +1,7 @@
+
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "eventos-studio-mario",
+  "name": "mg-eventos",
   "main": "apps/worker/src/index.ts",
   "compatibility_date": "2026-12-11",
   "workers_dev": true,
@@ -24,7 +25,9 @@
     }
   ],
   "triggers": {
-    "crons": ["*/5 * * * *"]
+    "crons": [
+      "*/5 * * * *"
+    ]
   },
   "vars": {
     "APP_ENV": "production",
