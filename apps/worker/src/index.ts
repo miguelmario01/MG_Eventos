@@ -4,7 +4,7 @@ const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status
 const id=()=>crypto.randomUUID(); const now=()=>new Date().toISOString();
 const enc=(s:string)=>new TextEncoder().encode(s);
 async function digest(s:string){const b=await crypto.subtle.digest('SHA-256',enc(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
-async function passwordHash(password:string,salt:string){const key=await crypto.subtle.importKey('raw',enc(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc(salt),iterations:210000,hash:'SHA-256'},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function passwordHash(password:string,salt:string){const key=await crypto.subtle.importKey('raw',enc(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc(salt),iterations:100000,hash:'SHA-256'},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 function cookie(req:Request,name:string){return (req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1)||'';}
 async function admin(req:Request,env:Env){const token=cookie(req,'esm_session');if(!token)return null;return env.DB.prepare('SELECT u.id,u.email,u.name FROM admin_sessions s JOIN admin_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?').bind(await digest(token),now()).first<{id:string,email:string,name:string}>();}
 async function body(req:Request){try{return await req.json() as Record<string,any>}catch{return null}}
